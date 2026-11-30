@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Taskverse — a focused, beautifully simple personal task manager.">
+  <title>Taskverse — Make room for what matters</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Taskverse home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>TASK<span class="brand-light">VERSE</span><small>YOUR SPACE TO GET THINGS DONE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Task filters">
+        <button class="nav-item active" data-filter="all"><span class="nav-icon">◫</span> All tasks <span class="nav-count" id="allNavCount">0</span></button>
+        <button class="nav-item" data-filter="active"><span class="nav-icon">◷</span> In progress <span class="nav-count" id="activeNavCount">0</span></button>
+        <button class="nav-item" data-filter="done"><span class="nav-icon">✓</span> Completed <span class="nav-count" id="doneNavCount">0</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="focus-card">
+          <div class="focus-orb">✦</div>
+          <p class="focus-title">A little progress<br>goes a long way.</p>
+          <p class="focus-copy">Stay consistent. Your future self will thank you.</p>
+          <div class="focus-line"><span id="focusProgress"></span></div>
+          <div class="focus-meta"><span>DAILY MOMENTUM</span><strong id="focusPercent">0%</strong></div>
+        </div>
+        <div class="sidebar-foot"><span class="status-dot"></span> Your tasks are saved on this device</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">WORKSPACE <span>/</span> <strong>OVERVIEW</strong></div>
+        <div class="top-actions">
+          <div class="today-pill"><span>◷</span><span id="todayLabel">TODAY</span></div>
+          <button class="icon-button" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">☼</button>
+          <div class="account-wrap" id="accountWrap">
+            <button class="account-trigger" id="accountTrigger" type="button" aria-expanded="false" aria-label="Open account menu">
+              <span class="avatar" id="accountAvatar">?</span><span class="account-trigger-label" id="accountTriggerLabel">Account</span><span class="account-chevron">⌄</span>
+            </button>
+            <div class="account-menu" id="accountMenu" hidden>
+              <div class="account-menu-user"><span class="account-menu-avatar" id="menuAvatar">?</span><span><strong id="menuEmail">Not signed in</strong><small id="menuStatus">Guest session</small></span></div>
+              <div class="account-menu-divider"></div>
+              <button type="button" id="menuAuthAction" class="account-menu-action">Log in / Create account</button>
+              <button type="button" id="logoutButton" class="account-menu-action danger" hidden>Log out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL COMMAND CENTER</div>
+          <h1>Make room for<br><span>what matters.</span></h1>
+          <p class="welcome-copy">One clear list. A calmer mind. Let's make today count.</p>
+        </div>
+        <div class="date-widget"><div class="date-top">YOUR DAY AT A GLANCE</div><div class="date-number" id="dateNumber">28</div><div class="date-bottom" id="dateMonth">NOVEMBER 2026</div><div class="date-spark">✳</div></div>
+      </section>
+
+      <section class="stats-grid" aria-label="Task statistics">
+        <article class="stat-card stat-total"><div class="stat-head"><span>TOTAL TASKS</span><span class="stat-symbol">▤</span></div><div class="stat-value" id="totalStat">0</div><div class="stat-foot">Everything on your radar</div></article>
+        <article class="stat-card"><div class="stat-head"><span>IN PROGRESS</span><span class="stat-symbol purple">◷</span></div><div class="stat-value" id="activeStat">0</div><div class="stat-foot">One step at a time</div></article>
+        <article class="stat-card"><div class="stat-head"><span>COMPLETED</span><span class="stat-symbol green">✓</span></div><div class="stat-value" id="doneStat">0</div><div class="stat-foot">Look how far you've come</div></article>
+        <article class="stat-card stat-progress"><div class="stat-head"><span>COMPLETION RATE</span><span class="stat-symbol gold">↗</span></div><div class="rate-row"><div class="stat-value" id="rateStat">0%</div><div class="mini-ring" id="miniRing"><span>✦</span></div></div><div class="stat-foot">Your momentum, visualized</div></article>
+      </section>
+
+      <section class="tasks-panel">
+        <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE IMPORTANT STUFF</div><h2>Your tasks<span class="heading-period">.</span></h2></div><div class="task-total-chip"><span class="status-dot"></span><span id="remainingLabel">0 remaining</span></div></div>
+
+        <form class="add-form" id="form">
+          <div class="input-icon">＋</div>
+          <input id="text" name="task" type="text" maxlength="140" placeholder="What needs your attention?" autocomplete="off" aria-label="New task" required>
+          <select id="priority" aria-label="Task priority"><option value="normal">Normal</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+          <input id="dueDate" type="date" aria-label="Due date">
+          <button class="add-button" type="submit"><span>＋</span> Add task</button>
+        </form>
+
+        <div class="list-toolbar">
+          <div class="filter-tabs" role="group" aria-label="Filter tasks">
+            <button class="filter-tab selected" data-filter="all">All <span id="allTabCount">0</span></button>
+            <button class="filter-tab" data-filter="active">Active <span id="activeTabCount">0</span></button>
+            <button class="filter-tab" data-filter="done">Done <span id="doneTabCount">0</span></button>
+          </div>
+          <div class="list-tools"><label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Search tasks..." aria-label="Search tasks"></label><button id="clearCompleted" class="clear-button" type="button">Clear completed</button></div>
+        </div>
+
+        <ul id="list" class="task-list" aria-live="polite"></ul>
+        <div id="emptyState" class="empty-state"><div class="empty-art"><span>✦</span><i></i><b></b></div><h3 id="emptyTitle">A fresh start.</h3><p id="emptyCopy">Your space is clear. Add a task above and turn intention into action.</p></div>
+        <footer class="list-footer"><span id="listSummary">Showing all tasks</span><span>BUILT FOR YOUR NEXT BIG THING <b>✳</b></span></footer>
+      </section>
+      <footer class="page-footer"><span>© 2026 TASKVERSE</span><span>FOCUS ON PROGRESS, NOT PERFECTION.</span></footer>
+    </main>
+  </div>
+  <section class="auth-overlay" id="authOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button>
+      <div class="auth-brand-mark">✦</div>
+      <div class="eyebrow auth-eyebrow"><span class="eyebrow-line"></span> YOUR SPACE, YOUR ACCOUNT</div>
+      <h2 id="authTitle">Welcome back<span>.</span></h2>
+      <p class="auth-subtitle" id="authSubtitle">Log in to continue your momentum.</p>
+      <div class="auth-tabs"><button type="button" class="auth-tab active" data-auth-mode="login">Log in</button><button type="button" class="auth-tab" data-auth-mode="signup">Create account</button></div>
+      <form id="authForm" class="auth-form">
+        <label id="nameField" hidden>Full name<input id="authName" type="text" autocomplete="name" maxlength="80" placeholder="Your name"></label>
+        <label>Email address<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password <span class="password-wrap"><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"><button type="button" id="togglePassword" aria-label="Show password">Show</button></span></label>
+        <button type="button" class="forgot-password" id="forgotPassword">Forgot password?</button>
+        <button type="submit" class="auth-submit" id="authSubmit">Log in <span>→</span></button>
+      </form>
+      <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      <p class="auth-legal">By continuing, you agree to use your account responsibly. Your password is handled securely by Supabase Authentication.</p>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
